@@ -414,6 +414,17 @@ class TestAddressStageLabelClusters:
 class TestAddressStageAssignFramingLenses:
     """Unit tests for AddressStage.assign_framing_lenses()."""
 
+    @pytest.fixture(autouse=True)
+    def _bypass_canonical_maps(self, monkeypatch):
+        # Bypass committed CIP-0013 canonical maps so these tests exercise
+        # the outputs-cache and LLM paths (canonical coverage is tested in
+        # tests/test_lens_grouping.py).
+        monkeypatch.setattr(
+            address,
+            "canonical_lens_mapping_path",
+            lambda kind: Path("/nonexistent/lens_mapping_canonical_" + kind + ".json"),
+        )
+
     def setup_method(self):
         self.stage = address.AddressStage(
             access=_make_access_stage(), n_concern_clusters=3
