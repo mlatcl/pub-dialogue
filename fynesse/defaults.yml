@@ -11,3 +11,4 @@ tech_metadata_path: data/tech_metadata.xlsx
 tech_metadata_data_split_path: data/tech_metadata_data_split.xlsx
 llm_temperature: 0
 kmeans_n_init: 10
+extraction_text_char_cap: 8000

@@ -1,0 +1,136 @@
+{
+  "Social Impacts": {
+    "description": "Concerns focusing on how technologies affect societal structures, relationships, and communal integrity.",
+    "cluster_ids": [
+      0,
+      3,
+      4,
+      12,
+      59
+    ]
+  },
+  "Accountability and Oversight": {
+    "description": "Worries relating to the clarity of responsibilities, governance, and regulation of technologies and their developers.",
+    "cluster_ids": [
+      1,
+      10,
+      29,
+      35,
+      66,
+      18,
+      65
+    ]
+  },
+  "Privacy and Data Security": {
+    "description": "Concerns regarding the collection, use, and protection of personal and sensitive data by emerging technologies.",
+    "cluster_ids": [
+      5,
+      7,
+      15,
+      48,
+      66,
+      28,
+      33,
+      36,
+      43
+    ]
+  },
+  "Public Engagement": {
+    "description": "Issues around the involvement of the public in technology development, research direction, and decision-making processes.",
+    "cluster_ids": [
+      6,
+      34,
+      17,
+      32,
+      52,
+      9,
+      31,
+      54,
+      73
+    ]
+  },
+  "Inequality and Access": {
+    "description": "Fears that technological advancements will exacerbate existing inequalities and limit access for marginalized groups.",
+    "cluster_ids": [
+      42,
+      46,
+      44,
+      41,
+      21,
+      23,
+      45,
+      56
+    ]
+  },
+  "Safety and Well-being": {
+    "description": "Concerns about the potential risks and harms to individuals and environments resulting from technology deployment.",
+    "cluster_ids": [
+      8,
+      22,
+      62,
+      68,
+      11,
+      13,
+      20,
+      30,
+      36,
+      40,
+      47,
+      64,
+      16,
+      37,
+      39,
+      53,
+      55,
+      58,
+      61,
+      70
+    ]
+  },
+  "Trust and Mistrust": {
+    "description": "Widespread skepticism towards institutions, transparency, and assurances that underpin the governance of technologies.",
+    "cluster_ids": [
+      24,
+      67,
+      74,
+      60,
+      69,
+      26,
+      38,
+      49,
+      71
+    ]
+  },
+  "Innovation Versus Regulation": {
+    "description": "Tension between the need for robust regulation and the desire to foster innovation and growth in technology sectors.",
+    "cluster_ids": [
+      27,
+      38,
+      22,
+      10,
+      29
+    ]
+  },
+  "Ethical Considerations": {
+    "description": "Concerns regarding the moral implications, ethical boundaries, and societal values impacted by technological advancements.",
+    "cluster_ids": [
+      14,
+      57,
+      50,
+      2,
+      72,
+      51,
+      63
+    ]
+  },
+  "Long-Term Implications": {
+    "description": "Fears regarding the unanticipated long-term effects of technologies on society and the environment.",
+    "cluster_ids": [
+      8,
+      50,
+      25,
+      19,
+      3
+    ]
+  }
+}

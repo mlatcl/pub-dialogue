@@ -13,13 +13,15 @@ and how cross-cutting are those themes?**
 
 The analysis pipeline:
 
-1. **Extracts** concern and benefit phrases from each paragraph using a structured LLM prompt (GPT-4o-mini).
+1. **Extracts** concern and benefit phrases from each paragraph using a structured LLM prompt (default GPT-4o-mini; temperature 0).
 2. **Embeds** the extracted phrases using the OpenAI embeddings API.
-3. **Clusters** the embeddings (k-means, 75 clusters) to identify recurring themes.
+3. **Clusters** the embeddings into recurring themes (canonical run: 75 topics).
 4. **Labels** each cluster using the LLM, producing human-readable summaries.
-5. **Characterises** clusters as either cross-cutting (appearing across many technologies)
-   or technology-specific (concentrated in one or two domains), using Shannon entropy.
-6. **Tracks** how concern and benefit themes vary over time (by dialogue year) and
+5. **Characterises** clusters as cross-cutting or concentrated with a **coverage**
+   measure (equal weight per technology), not Shannon entropy.
+6. **Assigns framing lenses** from a committed canonical mapping (CIP-0013), with
+   multiverse / robustness notebooks reporting sensitivity across schemes.
+7. **Tracks** how concern and benefit themes vary over time (by dialogue year) and
    across technology domains using document-level binary weighting (CIP-0009).
 
 The work contributes to a research paper on the structure of public attitudes towards

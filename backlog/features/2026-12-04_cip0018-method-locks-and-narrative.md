@@ -1,10 +1,11 @@
 ---
 id: "2026-12-04_cip0018-method-locks-and-narrative"
 title: "CIP-0013 lenses, char cap, prompt, tech filter, narrative sweep"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-04"
 last_updated: "2026-12-04"
+completed: "2026-12-04"
 category: "features"
 related_cips: ["0018", "0013"]
 owner: ""
@@ -31,11 +32,11 @@ Apply locked method decisions from CIP-0018 and sweep stale narrative:
 
 ## Acceptance Criteria
 
-- [ ] Canonical lens files load for headline path; sensitivity reported separately
-- [ ] Char cap raised and documented
-- [ ] Concern prompt no longer pushes a hard 1–5 quota
-- [ ] Tech filter matches obvious stem variants (e.g. nanotechnology)
-- [ ] Stale narrative cells / docs match the live pipeline
+- [x] Canonical lens files load for headline path; sensitivity reported separately
+- [x] Char cap raised and documented
+- [x] Concern prompt no longer pushes a hard 1–5 quota
+- [x] Tech filter matches obvious stem variants (e.g. nanotechnology)
+- [x] Stale narrative cells / docs match the live pipeline
 
 ## Implementation Notes
 
@@ -51,3 +52,5 @@ JSON work if those tasks already produce the files.
 ### 2026-12-04
 
 Task created Ready after CIP-0018 acceptance.
+
+Implemented: canonical concern/benefit lens JSON + load path; EXTRACTION_TEXT_CHAR_CAP=8000; softened phrase-count prompts; broader DEFAULT_TECH_WORDS; README/crosscut/00 narrative updates.

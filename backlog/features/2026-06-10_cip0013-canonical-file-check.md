@@ -1,10 +1,11 @@
 ---
 id: "2026-06-10_cip0013-canonical-file-check"
 title: "Add canonical-file check to assign_framing_lenses() in pub_dialogue/address.py"
-status: "Proposed"
+status: "Completed"
 priority: "High"
 created: "2026-06-10"
-last_updated: "2026-06-10"
+last_updated: "2026-12-04"
+completed: "2026-12-04"
 category: "features"
 related_cips: ["0013"]
 owner: ""
@@ -38,16 +39,16 @@ directory.
 
 ## Acceptance Criteria
 
-- [ ] When `pub_dialogue/lens_mapping_canonical_concern.json` exists and has full
+- [x] When `pub_dialogue/lens_mapping_canonical_concern.json` exists and has full
       coverage, `assign_framing_lenses(kind='concern', ...)` returns it without
       calling the LLM or touching the outputs cache
-- [ ] When only the outputs cache exists (no canonical file), existing behaviour
+- [x] When only the outputs cache exists (no canonical file), existing behaviour
       is preserved
-- [ ] When neither exists, the LLM is called, the result is written to
+- [x] When neither exists, the LLM is called, the result is written to
       `outputs/framing_lens_mappings.json`, and a `logging.WARNING` message is
       emitted telling the user to copy the file to the canonical path
-- [ ] The same logic applies symmetrically for `kind='benefit'`
-- [ ] No changes are required to `01a_clustering.ipynb` cells 36 or 54 (they
+- [x] The same logic applies symmetrically for `kind='benefit'`
+- [x] No changes are required to `01a_clustering.ipynb` cells 36 or 54 (they
       inherit the new behaviour automatically via the `AddressStage` façade)
 
 ## Implementation Notes

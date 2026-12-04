@@ -926,9 +926,36 @@ class AddressStage:
         framing_lens_mappings — ``{lens_name: {"description": ..., "cluster_ids": [...]}}``
         """
         prefix = "benefit_" if kind == "benefit" else ""
+        out_file = Path(output_folder) / f"{prefix}framing_lens_mappings.json"
+
+        # 0. Canonical committed mapping (CIP-0013) — stable research design
+        canonical_path = Path(__file__).parent / f"lens_mapping_canonical_{kind}.json"
+        if canonical_path.exists():
+            with open(canonical_path) as f:
+                canonical = json.load(f)
+            covered = {
+                cid for v in canonical.values() for cid in v.get("cluster_ids", [])
+            }
+            if covered >= set(range(n_clusters)):
+                logger.info(
+                    "assign_framing_lenses: loading canonical %s lens mapping from %s",
+                    kind,
+                    canonical_path,
+                )
+                out_file.parent.mkdir(parents=True, exist_ok=True)
+                with open(out_file, "w") as f:
+                    json.dump(canonical, f, indent=2)
+                return canonical
+            logger.warning(
+                "assign_framing_lenses: canonical %s mapping at %s covers %d/%d "
+                "clusters — falling through to cache/LLM.",
+                kind,
+                canonical_path,
+                len(covered),
+                n_clusters,
+            )
 
         # 1. Run-output cache — fast path when re-running the same environment
-        out_file = output_folder / f"{prefix}framing_lens_mappings.json"
         if out_file.exists():
             with open(out_file) as f:
                 cached = json.load(f)
@@ -962,13 +989,16 @@ class AddressStage:
                 "cluster_ids": lens["suggested_clusters"],
             }
 
-        out_file = output_folder / f"{prefix}framing_lens_mappings.json"
         with open(out_file, "w") as f:
             json.dump(mappings, f, indent=2)
 
-        logger.info(
-            "assign_framing_lenses: generated lens mapping via LLM and wrote to %s.",
+        logger.warning(
+            "assign_framing_lenses: no canonical %s lens mapping used. "
+            "Generated via LLM and wrote to %s. Review and copy to %s "
+            "to freeze the mapping across runs (CIP-0013).",
+            kind,
             out_file,
+            canonical_path,
         )
         return mappings
 
@@ -1160,10 +1190,15 @@ def pairwise_mean_emd(posteriors_runs: list, lens_means_runs: list) -> dict:
     return _ml_pairwise_mean_emd(posteriors_runs, lens_means_runs)
 
 
+EXTRACTION_TEXT_CHAR_CAP: int = 8000  # CIP-0018: raise above prior 2000-char truncate
+
 DEFAULT_TECH_WORDS: List[str] = [
-    "ai", "artificial intelligence", "nuclear", "genetic", "nano",
-    "genome", "robot", "drone", "quantum", "gm", "embryo", "stem cell",
-    "neural", "brain-computer",
+    "ai", "artificial intelligence", "machine learning", "algorithm",
+    "nuclear", "genetic", "genetics", "gene editing", "gene-edit",
+    "nano", "nanotech", "nanotechnology",
+    "genome", "genomic", "robot", "robotic", "drone", "uav",
+    "quantum", "gm", "gmo", "embryo", "stem cell", "stem-cell",
+    "neural", "brain-computer", "bci", "geoengineering", "carbon capture",
 ]
 
 EXTRACTION_PROMPT = """Extract the core public concerns from this paragraph.
@@ -1182,7 +1217,7 @@ EXAMPLES:
 - "Fear that this will hollow out what makes work meaningful" → "loss of meaningful work"
 - "Worry that only wealthy people will benefit" → "unequal access to benefits"
 
-Return 1-5 concern phrases, one per line. No bullets, no numbering.
+Return as many distinct concern phrases as the text clearly supports (typically a few; do not pad to a quota), one per line. No bullets, no numbering.
 If the paragraph contains no clear public concern, return "NO_CONCERN".
 
 Paragraph:
@@ -1205,7 +1240,7 @@ EXAMPLES:
 - "It might help even out how well people are looked after" → "more equal quality of care"
 - "It could give people a sense that their work matters again" → "renewed sense of meaningful work"
 
-Return 1-5 benefit phrases, one per line. No bullets, no numbering.
+Return as many distinct benefit phrases as the text clearly supports (typically a few; do not pad to a quota), one per line. No bullets, no numbering.
 If the paragraph contains no clear public benefit, return "NO_BENEFIT".
 
 Paragraph:
@@ -1365,7 +1400,7 @@ def extract_phrases(
 
     messages = [
         {"role": "system", "content": system_msg},
-        {"role": "user", "content": prompt_template.format(text=str(row["text"])[:2000])},
+        {"role": "user", "content": prompt_template.format(text=str(row["text"])[:EXTRACTION_TEXT_CHAR_CAP])},
     ]
     try:
         content = _complete_with_retry(client, messages, max_tokens, max_retries)
@@ -2836,7 +2871,7 @@ EXAMPLES:
 - "Fear this could deepen existing inequalities" → "widening inequality"
 - "Discomfort with data being shared without informed consent" → "data shared without consent"
 
-Return 1-5 phrases, one per line. No bullets, no numbering.
+Return as many distinct phrases as the text clearly supports (typically a few; do not pad to a quota), one per line. No bullets, no numbering.
 If the paragraph raises no clear public worry, return "NO_CONCERN".
 
 Paragraph:
@@ -2857,7 +2892,7 @@ EXAMPLES:
 - "Fear that automation will hollow out meaningful work" → "automation hollowing out meaningful work"
 - "Worry that only wealthy people will benefit from gene therapies" → "only wealthy benefit from gene therapies"
 
-Return 1-5 concern phrases, one per line. No bullets, no numbering.
+Return as many distinct concern phrases as the text clearly supports (typically a few; do not pad to a quota), one per line. No bullets, no numbering.
 If the paragraph contains no clear public concern, return "NO_CONCERN".
 
 Paragraph:
@@ -2880,7 +2915,7 @@ EXAMPLES:
 - "Hope that care could be spread more evenly" → "more equal care"
 - "A sense that people's work could feel meaningful again" → "renewed sense of meaningful work"
 
-Return 1-5 phrases, one per line. No bullets, no numbering.
+Return as many distinct phrases as the text clearly supports (typically a few; do not pad to a quota), one per line. No bullets, no numbering.
 If the paragraph raises no clear public benefit, return "NO_BENEFIT".
 
 Paragraph:
@@ -2902,7 +2937,7 @@ EXAMPLES:
 - "Gene therapies might treat previously untreatable conditions" → "gene therapies treating untreatable conditions"
 - "Automation could give workers time for more meaningful tasks" → "automation freeing time for meaningful tasks"
 
-Return 1-5 benefit phrases, one per line. No bullets, no numbering.
+Return as many distinct benefit phrases as the text clearly supports (typically a few; do not pad to a quota), one per line. No bullets, no numbering.
 If the paragraph contains no clear public benefit, return "NO_BENEFIT".
 
 Paragraph:
@@ -3014,7 +3049,7 @@ def run_prompt_sensitivity(
         for _, row in sample.iterrows():
             messages = [
                 {"role": "system", "content": system_msg},
-                {"role": "user", "content": prompt_template.format(text=str(row["text"])[:2000])},
+                {"role": "user", "content": prompt_template.format(text=str(row["text"])[:EXTRACTION_TEXT_CHAR_CAP])},
             ]
             try:
                 content = client.complete(messages, max_tokens=max_tokens).strip()
