@@ -134,6 +134,8 @@ def configure_rate_limiter(calls_per_minute: int = 450) -> None:
 # ---------------------------------------------------------------------------
 
 CROSSCUTTING_ENTROPY_THRESHOLD: float = 0.5
+# Shared by run_sensitivity and multiverse k / prompt reclusters (CIP-0018).
+DEFAULT_KMEANS_N_INIT: int = 10
 
 # ---------------------------------------------------------------------------
 # AddressStage — typed config dataclass (CIP-0010 Phase 1)
@@ -1679,7 +1681,9 @@ def run_sensitivity(
     output_folder = Path(output_folder)
     prefix = f"{kind}_sensitivity"
 
-    km = KMeans(n_clusters=k, random_state=random_seed, n_init="auto")
+    km = KMeans(
+        n_clusters=k, random_state=random_seed, n_init=DEFAULT_KMEANS_N_INIT
+    )
     labels = km.fit_predict(embeddings_normalized)
 
     run_df = df.copy()

@@ -1218,7 +1218,22 @@ class TestLLMClient:
             model="claude-3-5-haiku-latest",
             messages=[{"role": "user", "content": "test"}],
             max_tokens=100,
+            temperature=0,
         )
+
+    def test_complete_defaults_temperature_zero(self):
+        client = LLMClient(model="gpt-4o-mini")
+        with patch("litellm.completion") as mock_comp:
+            mock_comp.return_value = self._make_litellm_completion("ok")
+            client.complete([{"role": "user", "content": "Hi"}])
+        assert mock_comp.call_args.kwargs.get("temperature") == 0
+
+    def test_complete_allows_temperature_override(self):
+        client = LLMClient(model="gpt-4o-mini")
+        with patch("litellm.completion") as mock_comp:
+            mock_comp.return_value = self._make_litellm_completion("ok")
+            client.complete([{"role": "user", "content": "Hi"}], temperature=0.7)
+        assert mock_comp.call_args.kwargs.get("temperature") == 0.7
 
     def test_embed_returns_list_of_vectors(self):
         client = LLMClient(embedding_model="text-embedding-3-large")

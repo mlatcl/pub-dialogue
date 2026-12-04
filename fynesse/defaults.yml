@@ -6,6 +6,8 @@
 #
 # For project-level overrides, use _config.yml in the repository root.
 
-# Replace with your project's default data URL or other shared settings.
-# Example:
-# data_url: https://raw.githubusercontent.com/your-org/your-data/main/dataset.csv
+# Shared analysis defaults (CIP-0018). Local overrides go in machine.yml.
+tech_metadata_path: data/tech_metadata.xlsx
+tech_metadata_data_split_path: data/tech_metadata_data_split.xlsx
+llm_temperature: 0
+kmeans_n_init: 10

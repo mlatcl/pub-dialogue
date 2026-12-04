@@ -36,18 +36,23 @@ The corpus consists of 71 publicly available UK public dialogue reports:
 
 ### Analysis notebooks (run in order)
 
+`00_data_quality` needs `paragraph_chunks.csv` from `01_processing`, so **run `01` before `00`**.
+
 | Notebook | Stage | Description |
 |---|---|---|
-| `00_data_quality.ipynb` | Assess | Corpus quality assessment — chunk lengths, coverage by technology and year, missing-text diagnostics |
 | `01_processing.ipynb` | Access → Address | PDF chunking, LLM concern/benefit extraction, embedding generation |
-| `01a_clustering.ipynb` | Address | k-means clustering, LLM cluster labelling, framing-lens assignment |
+| `00_data_quality.ipynb` | Assess | Corpus quality assessment — chunk lengths, coverage by technology and year, missing-text diagnostics |
+| `01a_clustering.ipynb` | Address | Clustering, LLM cluster labelling, framing-lens assignment |
 | `02_shared_structure.ipynb` | Address | Cross-technology concern and benefit structure, cross-cutting cluster identification |
 | `03_ai_distinctiveness.ipynb` | Address | AI-specific cluster salience compared to other technologies |
 | `04_temporal_dynamics.ipynb` | Address | Year-by-year trend analysis using document-level binary weighting |
 | `05_robustness.ipynb` | Address | Sensitivity analyses — alternative cluster counts, prompt wording, temporal stability |
+| `06_multiverse.ipynb` | Address | Analysis-choice multiverse (k, prompts, lens schemes, …) |
+| `07_metadata_sensitivity.ipynb` | Address | Metadata / AI–Data coding sensitivity |
 
-The legacy monolith `public_dialogue_analyser_v19.ipynb` remains in the repository
-for reference but is no longer the active pipeline.
+Legacy monoliths (`v19`, `v12b_4`, `prompt_sensitivity_v16`) live under
+`archive/notebooks/` for provenance only — they are not the active pipeline.
+Paper drafts do not belong in this repository.
 
 ### Python package
 
@@ -92,8 +97,9 @@ cp .env.example .env   # add your API key(s)
 ```
 
 Run notebooks in order, starting with `01_processing.ipynb` to build the artefact
-cache. Subsequent notebooks (`01a`, `02`–`05`) load pre-computed artefacts and do
-not call the LLM.
+cache, then `00_data_quality.ipynb`, then `01a` and `02`–`07`. After processing,
+later notebooks largely load pre-computed artefacts; clustering / labelling /
+lens steps and multiverse arms may still call the LLM.
 
 ## Continuous integration
 

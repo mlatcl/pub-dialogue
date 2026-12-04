@@ -270,19 +270,29 @@ Enter**. To run all cells from top to bottom, use the menu:
 > prompted (look for a "Select Kernel" button near the top-right of the
 > notebook).
 
-**Notebook order**:
+**Notebook order** (CIP-0018: run `01` before `00` — quality assessment needs
+`paragraph_chunks.csv`):
 
 | Notebook | What it does |
 |---|---|
 | `01_processing.ipynb` | Extracts concerns and benefits (calls the API — run first) |
+| `00_data_quality.ipynb` | Corpus quality assessment on chunks from `01` |
 | `01a_clustering.ipynb` | Clusters the extracted phrases |
 | `02_shared_structure.ipynb` | Identifies cross-cutting themes |
 | `03_ai_distinctiveness.ipynb` | AI-specific analysis |
 | `04_temporal_dynamics.ipynb` | Trends over time |
 | `05_robustness.ipynb` | Sensitivity checks |
+| `06_multiverse.ipynb` | Analysis-choice multiverse |
+| `07_metadata_sensitivity.ipynb` | AI vs Data metadata labelling probe |
 
-Notebooks `02` through `05` load pre-computed files from `outputs/` and do
-not call the API, so they run quickly.
+Notebooks `02` through `07` mostly load pre-computed files from `outputs/`.
+Clustering, labelling, lens grouping, and some multiverse arms may still call
+the API.
+
+**Figures / kaleido**: radar and some Plotly PNG exports need the Kaleido
+engine with a Chrome/Chromium install. Canonical results are the CSV/JSON
+tables under `outputs/`; missing PNGs in a Codespace without Chrome are an
+environment issue, not a failed analysis.
 
 ---
 
