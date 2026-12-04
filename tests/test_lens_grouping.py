@@ -64,7 +64,9 @@ def test_assign_framing_lenses_loads_canonical(tmp_path, monkeypatch):
     }
     path = tmp_path / "lens_mapping_canonical_concern.json"
     path.write_text(json.dumps(canonical), encoding="utf-8")
-    monkeypatch.setattr(address_mod, "__file__", str(tmp_path / "address.py"))
+    monkeypatch.setattr(
+        address_mod, "canonical_lens_mapping_path", lambda kind: path
+    )
 
     client = FlakyClient()
     stage = AddressStage(access=AccessStage())

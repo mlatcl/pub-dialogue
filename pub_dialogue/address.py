@@ -137,6 +137,16 @@ CROSSCUTTING_ENTROPY_THRESHOLD: float = 0.5
 # Shared by run_sensitivity and multiverse k / prompt reclusters (CIP-0018).
 DEFAULT_KMEANS_N_INIT: int = 10
 
+
+def canonical_lens_mapping_path(kind: str) -> Path:
+    """Path to the committed CIP-0013 canonical lens map for *kind*.
+
+    Resolved relative to this package so notebooks work from any cwd.
+    Tests may monkeypatch this function to point at a temporary fixture.
+    """
+    return Path(__file__).parent / f"lens_mapping_canonical_{kind}.json"
+
+
 # ---------------------------------------------------------------------------
 # AddressStage — typed config dataclass (CIP-0010 Phase 1)
 # ---------------------------------------------------------------------------
@@ -929,7 +939,7 @@ class AddressStage:
         out_file = Path(output_folder) / f"{prefix}framing_lens_mappings.json"
 
         # 0. Canonical committed mapping (CIP-0013) — stable research design
-        canonical_path = Path(__file__).parent / f"lens_mapping_canonical_{kind}.json"
+        canonical_path = canonical_lens_mapping_path(kind)
         if canonical_path.exists():
             with open(canonical_path) as f:
                 canonical = json.load(f)
