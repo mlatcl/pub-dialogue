@@ -13,13 +13,15 @@ and how cross-cutting are those themes?**
 
 The analysis pipeline:
 
-1. **Extracts** concern and benefit phrases from each paragraph using a structured LLM prompt (GPT-4o-mini).
+1. **Extracts** concern and benefit phrases from each paragraph using a structured LLM prompt (default GPT-4o-mini; temperature 0).
 2. **Embeds** the extracted phrases using the OpenAI embeddings API.
-3. **Clusters** the embeddings (k-means, 75 clusters) to identify recurring themes.
+3. **Clusters** the embeddings into recurring themes (canonical run: 75 topics).
 4. **Labels** each cluster using the LLM, producing human-readable summaries.
-5. **Characterises** clusters as either cross-cutting (appearing across many technologies)
-   or technology-specific (concentrated in one or two domains), using Shannon entropy.
-6. **Tracks** how concern and benefit themes vary over time (by dialogue year) and
+5. **Characterises** clusters as cross-cutting or concentrated with a **coverage**
+   measure (equal weight per technology), not Shannon entropy.
+6. **Assigns framing lenses** from a committed canonical mapping (CIP-0013), with
+   multiverse / robustness notebooks reporting sensitivity across schemes.
+7. **Tracks** how concern and benefit themes vary over time (by dialogue year) and
    across technology domains using document-level binary weighting (CIP-0009).
 
 The work contributes to a research paper on the structure of public attitudes towards
@@ -36,18 +38,23 @@ The corpus consists of 71 publicly available UK public dialogue reports:
 
 ### Analysis notebooks (run in order)
 
+`00_data_quality` needs `paragraph_chunks.csv` from `01_processing`, so **run `01` before `00`**.
+
 | Notebook | Stage | Description |
 |---|---|---|
-| `00_data_quality.ipynb` | Assess | Corpus quality assessment — chunk lengths, coverage by technology and year, missing-text diagnostics |
 | `01_processing.ipynb` | Access → Address | PDF chunking, LLM concern/benefit extraction, embedding generation |
-| `01a_clustering.ipynb` | Address | k-means clustering, LLM cluster labelling, framing-lens assignment |
+| `00_data_quality.ipynb` | Assess | Corpus quality assessment — chunk lengths, coverage by technology and year, missing-text diagnostics |
+| `01a_clustering.ipynb` | Address | Clustering, LLM cluster labelling, framing-lens assignment |
 | `02_shared_structure.ipynb` | Address | Cross-technology concern and benefit structure, cross-cutting cluster identification |
 | `03_ai_distinctiveness.ipynb` | Address | AI-specific cluster salience compared to other technologies |
 | `04_temporal_dynamics.ipynb` | Address | Year-by-year trend analysis using document-level binary weighting |
 | `05_robustness.ipynb` | Address | Sensitivity analyses — alternative cluster counts, prompt wording, temporal stability |
+| `06_multiverse.ipynb` | Address | Analysis-choice multiverse (k, prompts, lens schemes, …) |
+| `07_metadata_sensitivity.ipynb` | Address | Metadata / AI–Data coding sensitivity |
 
-The legacy monolith `public_dialogue_analyser_v19.ipynb` remains in the repository
-for reference but is no longer the active pipeline.
+Legacy monoliths (`v19`, `v12b_4`, `prompt_sensitivity_v16`) live under
+`archive/notebooks/` for provenance only — they are not the active pipeline.
+Paper drafts do not belong in this repository.
 
 ### Python package
 
@@ -92,8 +99,9 @@ cp .env.example .env   # add your API key(s)
 ```
 
 Run notebooks in order, starting with `01_processing.ipynb` to build the artefact
-cache. Subsequent notebooks (`01a`, `02`–`05`) load pre-computed artefacts and do
-not call the LLM.
+cache, then `00_data_quality.ipynb`, then `01a` and `02`–`07`. After processing,
+later notebooks largely load pre-computed artefacts; clustering / labelling /
+lens steps and multiverse arms may still call the LLM.
 
 ## Continuous integration
 

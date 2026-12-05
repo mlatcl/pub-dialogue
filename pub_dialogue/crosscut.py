@@ -17,7 +17,8 @@ The cluster's *coverage* is the number of technologies where s_tk is at least
 Classification — descriptive
 ----------------------------
 A cluster is **cross-cutting** if its coverage is at least ``min_fraction`` of
-the technologies (default 0.5, i.e. 6 of 12), otherwise **concentrated**.
+the technologies in the run (default 0.5, so half of whatever ``n_technologies``
+is — e.g. 6 of 12, or 6 of 11), otherwise **concentrated**.
 This is a transparent description, not a significance test; report it
 alongside :func:`crosscut_sensitivity`, which varies ``level``,
 ``min_fraction`` and the minimum documents per technology.
@@ -80,7 +81,7 @@ def coverage_counts(shares: pd.DataFrame, level: float = DEFAULT_LEVEL) -> pd.Se
 
 
 def required_coverage(n_technologies: int, min_fraction: float = DEFAULT_MIN_FRACTION) -> int:
-    """Coverage needed to count as cross-cutting, e.g. 6 of 12 at min_fraction 0.5."""
+    """Coverage needed to count as cross-cutting (ceil of min_fraction × n_technologies)."""
     return max(1, math.ceil(min_fraction * n_technologies - 1e-9))
 
 

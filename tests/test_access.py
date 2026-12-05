@@ -121,6 +121,14 @@ class TestAccessStageDefaults:
         stage = access.AccessStage(output_folder=Path("custom_out"))
         assert stage.output_folder == Path("custom_out")
 
+    def test_tech_metadata_path_default(self):
+        stage = access.AccessStage()
+        assert stage.tech_metadata_path() == Path("data") / access.DEFAULT_TECH_METADATA_FILENAME
+        assert (
+            stage.tech_metadata_data_split_path()
+            == Path("data") / access.DEFAULT_TECH_METADATA_DATA_SPLIT_FILENAME
+        )
+
     def test_segment_kwargs_includes_strategy(self):
         kw = access.AccessStage().segment_kwargs()
         assert kw["strategy"] == "pub_dialogue.v1"
@@ -186,3 +194,58 @@ class TestLynguineDocumentAccess:
         assert "text" in units.columns
         assert "source_path" in units.columns
         assert len(units) >= 1
+
+
+# ===========================================================================
+# Technology metadata loading (CIP-0018)
+# ===========================================================================
+
+class TestTechMetadataLoading:
+    def test_load_tech_metadata_named_path(self, tmp_path):
+        import pandas as pd
+
+        path = tmp_path / "tech_metadata.xlsx"
+        pd.DataFrame(
+            {
+                "filename": ["a.pdf", "b.pdf"],
+                "technology": ["AI", "Nuclear"],
+                "year": [2020, 2021],
+            }
+        ).to_excel(path, index=False)
+        df = access.load_tech_metadata(path)
+        assert list(df.columns)[:3] == ["filename", "technology", "year"]
+        assert len(df) == 2
+
+    def test_load_tech_metadata_missing_raises(self, tmp_path):
+        with pytest.raises(FileNotFoundError, match="Technology metadata not found"):
+            access.load_tech_metadata(tmp_path / "missing.xlsx")
+
+    def test_access_stage_load_variants(self, tmp_path):
+        import pandas as pd
+
+        orig = tmp_path / "tech_metadata.xlsx"
+        split = tmp_path / "tech_metadata_data_split.xlsx"
+        base = pd.DataFrame(
+            {
+                "filename": ["a.pdf", "b.pdf"],
+                "technology": ["AI", "AI"],
+                "year": [2020, 2021],
+            }
+        )
+        base.to_excel(orig, index=False)
+        alt = base.copy()
+        alt.loc[0, "technology"] = "Data"
+        alt.to_excel(split, index=False)
+        stage = access.AccessStage(
+            data_folder=tmp_path,
+            tech_metadata_filename="tech_metadata.xlsx",
+            tech_metadata_data_split_filename="tech_metadata_data_split.xlsx",
+        )
+        assert stage.load_tech_metadata(variant="original")["technology"].tolist() == [
+            "AI",
+            "AI",
+        ]
+        assert stage.load_tech_metadata(variant="data_split")["technology"].tolist() == [
+            "Data",
+            "AI",
+        ]

@@ -1,5 +1,5 @@
-# Core data science — pinned to numpy 1.x compatible builds
-numpy<2
+# Core data science — numpy 2.x (required by lynguine)
+numpy>=2.0.0
 pandas>=2.0,<3
 pyarrow>=14
 scipy>=1.11

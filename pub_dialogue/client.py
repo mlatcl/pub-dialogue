@@ -59,7 +59,9 @@ class LLMClient:
             e.g. ``[{"role": "user", "content": "..."}]``.
         **kwargs:
             Passed through to ``litellm.completion`` (e.g. ``temperature``,
-            ``max_tokens``).
+            ``max_tokens``).  ``temperature`` defaults to ``0`` (CIP-0018)
+            so extraction, labelling, and lens grouping are as deterministic
+            as the provider allows unless a caller overrides it.
 
         Returns
         -------
@@ -68,6 +70,7 @@ class LLMClient:
         """
         import litellm  # lazy: not needed in pure-analysis notebooks
 
+        kwargs.setdefault("temperature", 0)
         resp = litellm.completion(model=self.model, messages=messages, **kwargs)
         return resp.choices[0].message.content
 

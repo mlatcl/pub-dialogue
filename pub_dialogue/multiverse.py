@@ -41,7 +41,7 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Callable
-from pub_dialogue.address import CONCERN_PROMPT_VARIANTS
+from pub_dialogue.address import CONCERN_PROMPT_VARIANTS, DEFAULT_KMEANS_N_INIT
 
 import numpy as np
 import pandas as pd
@@ -389,7 +389,7 @@ def prepare_k_variant(
     km = KMeans(
         n_clusters=k,
         random_state=getattr(address_stage, "random_seed", 42),
-        n_init="auto",
+        n_init=DEFAULT_KMEANS_N_INIT,
     )
     cluster_assignments = km.fit_predict(embeddings_normalized)
     centroids_normalized = normalize(km.cluster_centers_)
@@ -672,7 +672,7 @@ def prepare_prompt_variant(
     km = KMeans(
         n_clusters=k,
         random_state=getattr(address_stage, "random_seed", 42),
-        n_init="auto",
+        n_init=DEFAULT_KMEANS_N_INIT,
     )
     cluster_assignments = km.fit_predict(embeddings_normalized)
     centroids_normalized = normalize(km.cluster_centers_)

@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
-    "numpy<2",
+    "numpy>=2.0.0",
     "pandas>=2.0",
     "scipy>=1.11",
     "scikit-learn>=1.3",
@@ -29,6 +29,9 @@ dependencies = [
     "multilogue[distance] @ git+https://github.com/mlatcl/multilogue.git",
 ]
 
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
@@ -37,9 +40,6 @@ dev = [
     "pre-commit>=4",
     "nbstripout>=0.9",
 ]
-
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["pub_dialogue"]

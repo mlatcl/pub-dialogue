@@ -1,10 +1,11 @@
 ---
 id: "2026-06-10_cip0013-generate-and-commit-canonical-files"
 title: "Run 01a_clustering.ipynb to generate canonical lens mapping files and commit them"
-status: "Proposed"
+status: "Completed"
 priority: "High"
 created: "2026-06-10"
-last_updated: "2026-06-10"
+last_updated: "2026-12-04"
+completed: "2026-12-04"
 category: "features"
 related_cips: ["0013"]
 owner: ""
@@ -36,8 +37,8 @@ subsequent pipeline runs will load them instead of calling the LLM.
 - [ ] `01a_clustering.ipynb` runs to completion and writes both mapping files to `outputs/`
 - [ ] Lens names have been reviewed and are interpretively coherent (no obviously
       misplaced clusters)
-- [ ] `pub_dialogue/lens_mapping_canonical_concern.json` committed to git
-- [ ] `pub_dialogue/lens_mapping_canonical_benefit.json` committed to git
+- [x] `pub_dialogue/lens_mapping_canonical_concern.json` committed to git
+- [x] `pub_dialogue/lens_mapping_canonical_benefit.json` committed to git
 - [ ] Re-running `01a_clustering.ipynb` cells 36 and 54 with the canonical files
       present produces no LLM call (confirmed via log output or absence of API cost)
 

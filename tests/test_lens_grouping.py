@@ -52,3 +52,44 @@ def test_gives_up_after_twice_n_attempts():
     _head, info = _run(client, n_runs=3)
     assert client.calls == 6
     assert info["n_runs"] == 1
+
+
+def test_assign_framing_lenses_loads_canonical(tmp_path, monkeypatch):
+    """CIP-0013: committed canonical JSON wins over LLM / empty outputs."""
+    import pub_dialogue.address as address_mod
+
+    canonical = {
+        "Lens A": {"description": "d", "cluster_ids": [0, 1]},
+        "Lens B": {"description": "d", "cluster_ids": [2, 3]},
+    }
+    path = tmp_path / "lens_mapping_canonical_concern.json"
+    path.write_text(json.dumps(canonical), encoding="utf-8")
+    monkeypatch.setattr(
+        address_mod, "canonical_lens_mapping_path", lambda kind: path
+    )
+
+    client = FlakyClient()
+    stage = AddressStage(access=AccessStage())
+    out = tmp_path / "outputs"
+    out.mkdir()
+    result = stage.assign_framing_lenses(
+        {i: {"size": 1} for i in range(4)},
+        {},
+        4,
+        "concern",
+        out,
+        client=client,
+        n_lens_runs=1,
+    )
+    assert result == canonical
+    assert client.calls == 0
+    assert (out / "framing_lens_mappings.json").exists()
+
+
+def test_extraction_char_cap_and_tech_stems():
+    from pub_dialogue import address as address_mod
+
+    assert address_mod.EXTRACTION_TEXT_CHAR_CAP >= 8000
+    words = " ".join(address_mod.DEFAULT_TECH_WORDS)
+    assert "nanotechnology" in words
+    assert "do not pad to a quota" in address_mod.EXTRACTION_PROMPT

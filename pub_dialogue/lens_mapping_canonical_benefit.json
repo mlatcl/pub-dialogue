@@ -1,0 +1,133 @@
+{
+  "Informed Decision-Making": {
+    "description": "Benefits that enhance understanding and evidence-based choices for individuals and policymakers.",
+    "cluster_ids": [
+      1,
+      2,
+      14,
+      19,
+      60,
+      72
+    ]
+  },
+  "Health and Wellbeing": {
+    "description": "Benefits that focus on improving health outcomes, treatment options, and the quality of life.",
+    "cluster_ids": [
+      4,
+      5,
+      22,
+      28,
+      37,
+      49,
+      70,
+      71,
+      7,
+      20,
+      36,
+      61,
+      26,
+      31,
+      39,
+      43,
+      52,
+      55,
+      63,
+      66
+    ]
+  },
+  "Public Engagement and Inclusion": {
+    "description": "Benefits that emphasize the importance of diverse voices and participation in dialogues about emerging technologies.",
+    "cluster_ids": [
+      3,
+      11,
+      23,
+      24,
+      38,
+      67,
+      15,
+      16,
+      44,
+      65
+    ]
+  },
+  "Trust and Transparency": {
+    "description": "Benefits that foster public confidence in technologies through openness and accountability.",
+    "cluster_ids": [
+      8,
+      10,
+      30,
+      32,
+      33,
+      18,
+      68
+    ]
+  },
+  "Economic Impact": {
+    "description": "Benefits that highlight the positive effects on economic growth, job creation, and reduced costs for consumers.",
+    "cluster_ids": [
+      13,
+      27,
+      69,
+      6,
+      25,
+      53
+    ]
+  },
+  "Environmental Sustainability": {
+    "description": "Benefits focused on ecological protection, climate change mitigation, and sustainable resource management.",
+    "cluster_ids": [
+      34,
+      51,
+      54,
+      50
+    ]
+  },
+  "Technology Efficiency": {
+    "description": "Benefits that showcase how technologies streamline processes and improve operational effectiveness.",
+    "cluster_ids": [
+      0,
+      21,
+      35,
+      48,
+      62,
+      29,
+      42,
+      47,
+      73,
+      74
+    ]
+  },
+  "Access and Equity": {
+    "description": "Benefits that aim to increase equitable access to services, resources, and opportunities for all individuals.",
+    "cluster_ids": [
+      17,
+      56,
+      71
+    ]
+  },
+  "Improved Data and Research Quality": {
+    "description": "Benefits that emphasize the reliability and accountability of research through enhanced data practices.",
+    "cluster_ids": [
+      41,
+      45,
+      46
+    ]
+  },
+  "Education and Skill Development": {
+    "description": "Benefits that focus on advancing education, learning opportunities, and skills for the future.",
+    "cluster_ids": [
+      58,
+      59,
+      64,
+      57
+    ]
+  },
+  "Safety and Risk Management": {
+    "description": "Benefits that underscore the importance of reducing risks and preventing harm from technologies.",
+    "cluster_ids": [
+      12,
+      9,
+      40
+    ]
+  }
+}

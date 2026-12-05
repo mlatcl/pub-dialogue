@@ -57,6 +57,8 @@ SENTENCE_FALLBACK_MIN_PARAGRAPHS: int = 3
 MIN_TEXT_COVERAGE: float = 0.5
 DEFAULT_SEGMENT_STRATEGY: str = "pub_dialogue.v1"
 DEFAULT_ON_SPARSE_TEXT: str = "warn"
+DEFAULT_TECH_METADATA_FILENAME: str = "tech_metadata.xlsx"
+DEFAULT_TECH_METADATA_DATA_SPLIT_FILENAME: str = "tech_metadata_data_split.xlsx"
 
 # ---------------------------------------------------------------------------
 # AccessStage — typed config dataclass (CIP-0010 / CIP-0015)
@@ -76,11 +78,15 @@ class AccessStage:
         from pub_dialogue.access import AccessStage
         access = AccessStage()          # use defaults
         a = access.load_artifacts()     # load pre-computed outputs
+        meta = access.load_tech_metadata()
     """
 
     output_folder: Path = field(default_factory=lambda: Path("outputs"))
     checkpoint_folder: Path = field(default_factory=lambda: Path("checkpoints"))
     pdf_folder: Path = field(default_factory=lambda: Path("pdfs"))
+    data_folder: Path = field(default_factory=lambda: Path("data"))
+    tech_metadata_filename: str = DEFAULT_TECH_METADATA_FILENAME
+    tech_metadata_data_split_filename: str = DEFAULT_TECH_METADATA_DATA_SPLIT_FILENAME
     strategy: str = DEFAULT_SEGMENT_STRATEGY
     on_sparse_text: str = DEFAULT_ON_SPARSE_TEXT
     min_chunk_words: int = MIN_CHUNK_WORDS
@@ -90,6 +96,33 @@ class AccessStage:
     sentence_fallback_min_paragraphs: int = SENTENCE_FALLBACK_MIN_PARAGRAPHS
     min_text_coverage: float = MIN_TEXT_COVERAGE
     filter_chrome: bool = False
+
+    def tech_metadata_path(self) -> Path:
+        """Canonical metadata workbook path (CIP-0018)."""
+        return Path(self.data_folder) / self.tech_metadata_filename
+
+    def tech_metadata_data_split_path(self) -> Path:
+        """AI/Data-relabelled metadata workbook path (CIP-0018 / notebook 07)."""
+        return Path(self.data_folder) / self.tech_metadata_data_split_filename
+
+    def load_tech_metadata(self, *, variant: str = "original") -> pd.DataFrame:
+        """Load the named technology metadata workbook.
+
+        Parameters
+        ----------
+        variant:
+            ``"original"`` → :meth:`tech_metadata_path`;
+            ``"data_split"`` → :meth:`tech_metadata_data_split_path`.
+        """
+        if variant == "original":
+            path = self.tech_metadata_path()
+        elif variant == "data_split":
+            path = self.tech_metadata_data_split_path()
+        else:
+            raise ValueError(
+                f"variant must be 'original' or 'data_split', got {variant!r}"
+            )
+        return load_tech_metadata(path)
 
     def load_artifacts(self) -> dict:
         """Load pre-computed artefacts from output_folder and checkpoint_folder."""
@@ -112,6 +145,30 @@ class AccessStage:
             "min_text_coverage": self.min_text_coverage,
             "filter_chrome": self.filter_chrome,
         }
+
+
+# ---------------------------------------------------------------------------
+# Technology metadata (CIP-0018)
+# ---------------------------------------------------------------------------
+
+def load_tech_metadata(path: Path | str) -> pd.DataFrame:
+    """Load a named technology-metadata Excel file.
+
+    Expects columns ``filename``, ``technology``, ``year``.  Raises
+    ``FileNotFoundError`` with an explicit path (no directory-glob discovery).
+    """
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Technology metadata not found at {path.resolve()}. "
+            f"Place the workbook at that path (default: data/{DEFAULT_TECH_METADATA_FILENAME})."
+        )
+    df = pd.read_excel(path)
+    required = ["filename", "technology", "year"]
+    missing = [c for c in required if c not in df.columns]
+    if missing:
+        raise ValueError(f"Metadata at {path} missing columns: {missing}")
+    return df
 
 
 # ---------------------------------------------------------------------------
